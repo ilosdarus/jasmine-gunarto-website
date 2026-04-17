@@ -549,11 +549,11 @@
     yPercent: 0,
   });
 
-  // Pin the hero viewport - 200% for animation + fullscreen section
+  // Pin the hero viewport - 250% for: animation + fullscreen image phase
   ScrollTrigger.create({
     trigger: heroSection,
     start: 'top top',
-    end: '+=200%',
+    end: '+=250%',
     pin: heroViewport,
     pinSpacing: true,
   });
@@ -563,33 +563,40 @@
     scrollTrigger: {
       trigger: heroSection,
       start: 'top top',
-      end: '+=200%',
+      end: '+=250%',
       scrub: true,
     }
   });
 
-  // Phase 1 (0 → 0.3): Image only moves down, no scaling
+  // Phase 1 (0 → 0.2): Image only moves down, no scaling
   // top: 50% → 70%, size stays 28vw×35vh
   heroTl.to(heroImage, {
     top: '70%',
     ease: 'none',
-    duration: 0.3,
+    duration: 0.2,
   }, 0);
 
-  // Phase 2 (0.3 → 0.7): Image moves down + scales up
+  // Phase 2 (0.2 → 0.4): Image moves down + scales up
   // top: 70% → 90%, size: 28vw×35vh → 100vw×100vh
-  // At 100% progress: top:90%, size:100vw×100vh → only bottom slice visible
+  // At this point: top:90%, size:100vw×100vh → only bottom slice visible
   heroTl.to(heroImage, {
     top: '90%',
     width: '100vw',
     height: '100vh',
     ease: 'none',
-    duration: 0.4,
-  }, 0.3);
+    duration: 0.2,
+  }, 0.2);
 
-  // Phase 3 (0.7 → 1.0): Stay at bottom position
-  // Image stays at top:90%, size:100vw×100vh
-  // User continues scrolling → hero leaves → fullscreen image enters → next section
+  // Phase 3 (0.4 → 0.6): Image moves up to fullscreen (floats up from bottom)
+  // top: 90% → 0%, size stays 100vw×100vh
+  heroTl.to(heroImage, {
+    top: '0%',
+    ease: 'none',
+    duration: 0.2,
+  }, 0.4);
+
+  // Phase 4 (0.6 → 1.0): Image stays fullscreen
+  // User sees fullscreen image during this entire phase
 
   // Side texts: hide until fonts ready, then measure and set up animation
   const stl = sideTextLeft;
