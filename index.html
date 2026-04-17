@@ -549,7 +549,7 @@
     yPercent: 0,
   });
 
-  // Pin the hero viewport - 250% for: initial(25%) + animation(25%) + fullscreen image(50%)
+  // Pin the hero viewport - 250% for complete animation
   ScrollTrigger.create({
     trigger: heroSection,
     start: 'top top',
@@ -568,32 +568,25 @@
     }
   });
 
-  // Phase 1 (0 → 0.25): Image stays at initial position (user sees first screen)
-  // Phase 2 (0.25 → 0.5): Image drifts down and enlarges
+  // Phase 1 (0 → 0.5): Image drifts down + enlarges (restore original slide-down animation)
+  // top: 50% → 90%, size: 28vw×35vh → 60vw×75vh
   heroTl.to(heroImage, {
-    top: '70%',
+    top: '90%',
+    width: '60vw',
+    height: '75vh',
     ease: 'none',
-    duration: 0.25,
-  }, 0.25);
+    duration: 0.5,
+  }, 0);
 
-  // Image enlarges: starts at 0.25, becomes fullscreen at 0.5
-  heroTl.to(heroImage, {
-    width: '100vw',
-    height: '100vh',
-    left: '50%',
-    xPercent: -50,
-    ease: 'none',
-    duration: 0.25,
-  }, 0.25);
-
-  // Phase 3 (0.5 → 0.75): Image moves to top and becomes fullscreen
+  // Phase 2 (0.5 → 1.0): Image moves up + becomes fullscreen
+  // top: 90% → 0%, size: 60vw×75vh → 100vw×100vh
   heroTl.to(heroImage, {
     top: '0%',
+    width: '100vw',
+    height: '100vh',
     ease: 'none',
-    duration: 0.25,
+    duration: 0.5,
   }, 0.5);
-
-  // Phase 4 (0.75 → 1.0): Image stays fullscreen (user sees second screen)
 
   // Side texts: hide until fonts ready, then measure and set up animation
   const stl = sideTextLeft;
