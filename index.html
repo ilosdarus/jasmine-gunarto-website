@@ -549,11 +549,11 @@
     yPercent: 0,
   });
 
-  // Pin the hero viewport - 250% for complete animation
+  // Pin the hero viewport - 200% for animation + fullscreen section
   ScrollTrigger.create({
     trigger: heroSection,
     start: 'top top',
-    end: '+=250%',
+    end: '+=200%',
     pin: heroViewport,
     pinSpacing: true,
   });
@@ -563,30 +563,33 @@
     scrollTrigger: {
       trigger: heroSection,
       start: 'top top',
-      end: '+=250%',
+      end: '+=200%',
       scrub: true,
     }
   });
 
-  // Phase 1 (0 → 0.5): Image drifts down + enlarges (restore original slide-down animation)
-  // top: 50% → 90%, size: 28vw×35vh → 60vw×75vh
+  // Phase 1 (0 → 0.3): Image only moves down, no scaling
+  // top: 50% → 70%, size stays 28vw×35vh
   heroTl.to(heroImage, {
-    top: '90%',
-    width: '60vw',
-    height: '75vh',
+    top: '70%',
     ease: 'none',
-    duration: 0.5,
+    duration: 0.3,
   }, 0);
 
-  // Phase 2 (0.5 → 1.0): Image moves up + becomes fullscreen
-  // top: 90% → 0%, size: 60vw×75vh → 100vw×100vh
+  // Phase 2 (0.3 → 0.7): Image moves down + scales up
+  // top: 70% → 90%, size: 28vw×35vh → 100vw×100vh
+  // At 100% progress: top:90%, size:100vw×100vh → only bottom slice visible
   heroTl.to(heroImage, {
-    top: '0%',
+    top: '90%',
     width: '100vw',
     height: '100vh',
     ease: 'none',
-    duration: 0.5,
-  }, 0.5);
+    duration: 0.4,
+  }, 0.3);
+
+  // Phase 3 (0.7 → 1.0): Stay at bottom position
+  // Image stays at top:90%, size:100vw×100vh
+  // User continues scrolling → hero leaves → fullscreen image enters → next section
 
   // Side texts: hide until fonts ready, then measure and set up animation
   const stl = sideTextLeft;
