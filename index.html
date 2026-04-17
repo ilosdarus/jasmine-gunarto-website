@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STUDIO — Creative Design Portfolio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Anton&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { overflow-x: hidden; }
+  body {
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    background: #ebeae4;
+    color: #090909;
+    cursor: default;
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-display { font-family: 'Anton', 'Bebas Neue', sans-serif; text-transform: uppercase; }
+  .font-bebas { font-family: 'Bebas Neue', sans-serif; text-transform: uppercase; }
+
+  /* Letter hover containers */
+  .letter-wrap {
+    display: inline-block;
+    overflow: hidden;
+    position: relative;
+    vertical-align: bottom;
+    line-height: 1.15;
+    padding-top: 0.06em;
+    padding-bottom: 0.06em;
+    margin-top: -0.06em;
+    margin-bottom: -0.06em;
+  }
+  .letter-inner {
+    display: flex;
+    align-items: center;
+    will-change: transform;
+  }
+  .letter-inner .letter-current,
+  .letter-inner .letter-gap,
+  .letter-inner .letter-next {
+    flex-shrink: 0;
+  }
+  .letter-inner .letter-gap {
+    width: 0.25em;
+  }
+
+  /* Magnetic button */
+  .magnetic-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    will-change: transform;
+  }
+
+  /* Image follower */
+  .image-follower {
+    position: fixed;
+    pointer-events: none;
+    z-index: 100;
+    width: 320px;
+    height: 420px;
+    overflow: hidden;
+    border-radius: 6px;
+    opacity: 0;
+    will-change: transform, opacity, left, top;
+  }
+  .image-follower img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Overlay bar for works */
+  .work-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    will-change: transform;
+    z-index: 10;
+  }
+
+  /* Marquee */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .marquee-item {
+    flex-shrink: 0;
+    padding: 0 60px;
+    white-space: nowrap;
+  }
+
+  /* Section backgrounds */
+  .section-light { background: #ebeae4; color: #090909; }
+  .section-dark { background: #090909; color: #ebeae4; }
+  .section-brown { background: #341c09; color: #eee9d1; }
+
+  /* List item hover line */
+  .list-row {
+    position: relative;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(235, 234, 228, 0.15);
+  }
+  .list-row:first-child {
+    border-top: 1px solid rgba(235, 234, 228, 0.15);
+  }
+
+  /* Hero pinned viewport */
+  #hero-pin-spacer {
+    position: relative;
+  }
+  #hero-viewport {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Footer link hover — vertical flex inner */
+  .footer-link-wrap {
+    overflow: hidden;
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+  }
+  .fl-inner {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+  }
+  .fl-inner .fl-current,
+  .fl-inner .fl-next {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* Smooth scrollbar hide */
+  ::-webkit-scrollbar { width: 0; }
+  html { scrollbar-width: none; }
+
+  .work-item {
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .work-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    will-change: transform;
+  }
+
+  /* Capsule tag */
+  .capsule-tag {
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 9999px;
+    padding: 5px 16px;
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    color: #fff;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+
+  /* Side text compositing */
+  .side-text { will-change: transform; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- SECTION 1: HERO — Giant Title + Parallax Scroll-to-Fullscreen -->
+<!-- ============================================================ -->
+<section id="hero-section">
+  <!-- This tall container is the scroll-trigger zone; the viewport inside gets pinned -->
+  <div id="hero-viewport">
+    <!-- Giant Title -->
+    <div class="absolute top-[3vh] left-0 w-full px-[1.2vw] z-20" id="hero-title-container">
+      <h1 class="font-display text-[15vw] leading-[1.1] tracking-[-0.04em] text-[#090909]" id="hero-title">JASMINE GUNARTO</h1>
+    </div>
+
+    <!-- Center Image -->
+    <div class="absolute z-10" id="hero-image"
+         style="width: 28vw; height: 35vh; left: 50%; top: 50%; transform: translateX(-50%);">
+      <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&q=80"
+           alt="Hero" class="w-full h-full object-cover">
+    </div>
+
+    <!-- Side Texts -->
+    <span class="absolute z-20 font-display text-[3.2vw] leading-[1.1] tracking-[-0.02em] text-[#090909] whitespace-nowrap"
+          id="side-text-left"
+          style="left: 2.5vw; top: 67.5%; transform: translateY(-50%);">PUSHING BOUNDARIES</span>
+    <span class="absolute z-20 font-display text-[3.2vw] leading-[1.1] tracking-[-0.02em] text-[#090909] whitespace-nowrap"
+          id="side-text-right"
+          style="right: 2.5vw; top: 67.5%; transform: translateY(-50%);">&nbsp;THROUGH DESIGN</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: Text Transition (Brown) -->
+<!-- ============================================================ -->
+<section id="text-transition" class="section-brown relative overflow-hidden" style="padding: 18vh 0;">
+  <div class="px-[1.2vw] text-center">
+    <h2 class="font-display text-[14.5vw] leading-[1.1] tracking-[-0.04em] text-[#eee9d1] tt-line">WE BUILD</h2>
+    <h2 class="font-display text-[14.5vw] leading-[1.1] tracking-[-0.04em] text-[#eee9d1] tt-line">VISUAL</h2>
+    <h2 class="font-display text-[14.5vw] leading-[1.1] tracking-[-0.04em] text-[#eee9d1] tt-line">STORIES</h2>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: Works Grid -->
+<!-- ============================================================ -->
+<section id="works" class="section-light relative" style="padding: 12vh 0 16vh;">
+  <div class="px-[1.2vw]">
+    <h2 class="font-display text-[12vw] leading-[1.1] tracking-[-0.04em]" id="works-title">SELECTED WORKS</h2>
+    <div class="w-full h-[1px] bg-[#090909] mt-[2vh] mb-[6vh]"></div>
+
+    <!-- Work 1 — Large -->
+    <div class="work-item mb-[1.2vw]" style="height: 65vh;" data-work="1">
+      <img src="https://images.unsplash.com/photo-1634986666676-ec8fd927c23d?w=1400&q=80" alt="Work 1">
+      <div class="work-overlay bg-black/70 backdrop-blur-sm px-[2vw] py-[2vh] flex items-center justify-between">
+        <div class="flex items-center gap-[2vw]">
+          <span class="font-bebas text-[1.3vw] text-white/50 tracking-wider">01</span>
+          <span class="font-display text-[1.5vw] text-white tracking-wide">AURORA BRAND IDENTITY</span>
+        </div>
+        <div class="flex gap-[0.5vw]">
+          <span class="capsule-tag">Branding</span>
+          <span class="capsule-tag">Identity</span>
+          <span class="capsule-tag">2024</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Work 2 & 3 — Two small -->
+    <div class="flex gap-[1.2vw] mb-[1.2vw]">
+      <div class="work-item flex-1" style="height: 48vh;" data-work="2">
+        <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80" alt="Work 2">
+        <div class="work-overlay bg-black/70 backdrop-blur-sm px-[2vw] py-[2vh] flex items-center justify-between">
+          <div class="flex items-center gap-[2vw]">
+            <span class="font-bebas text-[1.3vw] text-white/50 tracking-wider">02</span>
+            <span class="font-display text-[1.5vw] text-white tracking-wide">NOIR EDITORIAL</span>
+          </div>
+          <div class="flex gap-[0.5vw]">
+            <span class="capsule-tag">Editorial</span>
+            <span class="capsule-tag">Print</span>
+            <span class="capsule-tag">2024</span>
+          </div>
+        </div>
+      </div>
+      <div class="work-item flex-1" style="height: 48vh;" data-work="3">
+        <img src="https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?w=800&q=80" alt="Work 3">
+        <div class="work-overlay bg-black/70 backdrop-blur-sm px-[2vw] py-[2vh] flex items-center justify-between">
+          <div class="flex items-center gap-[2vw]">
+            <span class="font-bebas text-[1.3vw] text-white/50 tracking-wider">03</span>
+            <span class="font-display text-[1.5vw] text-white tracking-wide">PRISM PACKAGING</span>
+          </div>
+          <div class="flex gap-[0.5vw]">
+            <span class="capsule-tag">Packaging</span>
+            <span class="capsule-tag">3D</span>
+            <span class="capsule-tag">2023</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Work 4 — Large -->
+    <div class="work-item mb-[6vh]" style="height: 65vh;" data-work="4">
+      <img src="https://images.unsplash.com/photo-1613909207039-6b173b755cc1?w=1400&q=80" alt="Work 4">
+      <div class="work-overlay bg-black/70 backdrop-blur-sm px-[2vw] py-[2vh] flex items-center justify-between">
+        <div class="flex items-center gap-[2vw]">
+          <span class="font-bebas text-[1.3vw] text-white/50 tracking-wider">04</span>
+          <span class="font-display text-[1.5vw] text-white tracking-wide">VERTEX DIGITAL EXPERIENCE</span>
+        </div>
+        <div class="flex gap-[0.5vw]">
+          <span class="capsule-tag">Web</span>
+          <span class="capsule-tag">UX/UI</span>
+          <span class="capsule-tag">2023</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- View All Button -->
+    <div class="flex justify-center">
+      <div class="magnetic-btn border border-[#090909] rounded-full px-[3.5vw] py-[2vh] font-bebas text-[1.1vw] tracking-[0.18em]"
+           data-magnetic>
+        VIEW ALL PROJECTS
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 4: Interactive List -->
+<!-- ============================================================ -->
+<section id="list-section" class="section-dark relative" style="padding: 14vh 0 16vh;">
+  <div class="px-[1.2vw]">
+    <div class="list-row py-[3vh]" data-list-idx="0" data-img="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80">
+      <span class="font-display text-[8.5vw] leading-[1.15] tracking-[-0.02em] list-text">ART DIRECTION</span>
+    </div>
+    <div class="list-row py-[3vh]" data-list-idx="1" data-img="https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&q=80">
+      <span class="font-display text-[8.5vw] leading-[1.15] tracking-[-0.02em] list-text">BRAND STRATEGY</span>
+    </div>
+    <div class="list-row py-[3vh]" data-list-idx="2" data-img="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=600&q=80">
+      <span class="font-display text-[8.5vw] leading-[1.15] tracking-[-0.02em] list-text">DIGITAL DESIGN</span>
+    </div>
+    <div class="list-row py-[3vh]" data-list-idx="3" data-img="https://images.unsplash.com/photo-1609921212029-bb5a28e60960?w=600&q=80">
+      <span class="font-display text-[8.5vw] leading-[1.15] tracking-[-0.02em] list-text">MOTION GRAPHICS</span>
+    </div>
+    <div class="list-row py-[3vh]" data-list-idx="4" data-img="https://images.unsplash.com/photo-1618556450994-a163d8d74e95?w=600&q=80">
+      <span class="font-display text-[8.5vw] leading-[1.15] tracking-[-0.02em] list-text">VISUAL IDENTITY</span>
+    </div>
+
+    <div class="flex justify-center mt-[10vh]">
+      <div class="magnetic-btn border border-[#ebeae4] rounded-full px-[3.5vw] py-[2vh] font-bebas text-[1.1vw] tracking-[0.18em] text-[#ebeae4]"
+           data-magnetic>
+        VIEW ALL SERVICES
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Image Follower (fixed, follows cursor in list section) -->
+<div class="image-follower" id="imageFollower">
+  <img src="" alt="Preview">
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 5: Footer -->
+<!-- ============================================================ -->
+<section id="footer" class="section-light relative">
+  <!-- Links Area -->
+  <div class="px-[1.2vw] pt-[12vh]">
+    <div class="flex justify-between items-baseline mb-[1.5vh]">
+      <span class="font-display text-[3vw] tracking-[-0.02em]">FOLLOW</span>
+      <span class="font-display text-[3vw] tracking-[-0.02em]">NAVIGATION</span>
+    </div>
+    <div class="w-full h-[3px] bg-[#090909] mb-[4vh]"></div>
+    <div class="flex justify-between">
+      <!-- Social Links - Left -->
+      <div class="flex flex-col gap-[1.5vh]">
+        <a href="#" class="footer-link-wrap text-[2.1vw] font-medium tracking-wide">
+          <span class="fl-inner"><span class="fl-current">Instagram</span><span class="fl-next">Instagram</span></span>
+        </a>
+        <a href="#" class="footer-link-wrap text-[2.1vw] font-medium tracking-wide">
+          <span class="fl-inner"><span class="fl-current">Dribbble</span><span class="fl-next">Dribbble</span></span>
+        </a>
+        <a href="#" class="footer-link-wrap text-[2.1vw] font-medium tracking-wide">
+          <span class="fl-inner"><span class="fl-current">Behance</span><span class="fl-next">Behance</span></span>
+        </a>
+        <a href="#" class="footer-link-wrap text-[2.1vw] font-medium tracking-wide">
+          <span class="fl-inner"><span class="fl-current">LinkedIn</span><span class="fl-next">LinkedIn</span></span>
+        </a>
+      </div>
+      <!-- Navigation - Right -->
+      <div class="flex flex-col gap-[1.5vh] text-right">
+        <a href="#" class="footer-link-wrap text-[2.1vw] font-medium tracking-wide">
+          <span class="fl-inner"><span class="fl-current">Home</span><span class="fl-next">Home</span></span>
+        </a>
+        <a href="#" class="footer-link-wrap text-[2.1vw] font-medium tracking-wide">
+          <span class="fl-inner"><span class="fl-current">Works</span><span class="fl-next">Works</span></span>
+        </a>
+        <a href="#" class="footer-link-wrap text-[2.1vw] font-medium tracking-wide">
+          <span class="fl-inner"><span class="fl-current">About</span><span class="fl-next">About</span></span>
+        </a>
+        <a href="#" class="footer-link-wrap text-[2.1vw] font-medium tracking-wide">
+          <span class="fl-inner"><span class="fl-current">Contact</span><span class="fl-next">Contact</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Marquee -->
+  <div class="section-brown mt-[12vh] py-[3.5vh] overflow-hidden cursor-pointer">
+    <div class="marquee-track" id="marquee">
+      <span class="marquee-item font-display text-[10vw] text-[#eee9d1]">LET'S TALK</span>
+      <span class="marquee-item font-display text-[5vw] text-[#eee9d1] opacity-40 self-center">&mdash;</span>
+      <span class="marquee-item font-display text-[10vw] text-[#eee9d1]">LET'S TALK</span>
+      <span class="marquee-item font-display text-[5vw] text-[#eee9d1] opacity-40 self-center">&mdash;</span>
+      <span class="marquee-item font-display text-[10vw] text-[#eee9d1]">LET'S TALK</span>
+      <span class="marquee-item font-display text-[5vw] text-[#eee9d1] opacity-40 self-center">&mdash;</span>
+      <span class="marquee-item font-display text-[10vw] text-[#eee9d1]">LET'S TALK</span>
+      <span class="marquee-item font-display text-[5vw] text-[#eee9d1] opacity-40 self-center">&mdash;</span>
+      <span class="marquee-item font-display text-[10vw] text-[#eee9d1]">LET'S TALK</span>
+      <span class="marquee-item font-display text-[5vw] text-[#eee9d1] opacity-40 self-center">&mdash;</span>
+      <span class="marquee-item font-display text-[10vw] text-[#eee9d1]">LET'S TALK</span>
+      <span class="marquee-item font-display text-[5vw] text-[#eee9d1] opacity-40 self-center">&mdash;</span>
+    </div>
+  </div>
+
+  <!-- Bottom Info -->
+  <div class="px-[1.2vw] py-[5vh] flex justify-between items-center text-[1.1vw] font-light text-[#090909]">
+    <span>Based in Tokyo, Japan &nbsp;&middot;&nbsp; 35.6762&deg; N, 139.6503&deg; E &nbsp;&middot;&nbsp; <span id="local-time"></span></span>
+    <span>&copy; 2024 STUDIO. All rights reserved.</span>
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- SCRIPTS -->
+<!-- ============================================================ -->
+<script>
+(() => {
+  'use strict';
+
+  // ============================================================
+  // 1. Lenis Smooth Scroll + GSAP Sync
+  // ============================================================
+  const lenis = new Lenis({
+    duration: 1.2,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+  });
+
+  lenis.on('scroll', ScrollTrigger.update);
+
+  gsap.ticker.add((time) => {
+    lenis.raf(time * 1000);
+  });
+  gsap.ticker.lagSmoothing(0);
+
+  // ============================================================
+  // 2. HERO: Letter Hover — Push-replace with gap, slow-middle curve
+  //    Structure: .letter-wrap (overflow:hidden)
+  //                └ .letter-inner (flex row, animated)
+  //                    ├ .letter-current
+  //                    ├ .letter-gap (spacer)
+  //                    └ .letter-next
+  // ============================================================
+  function splitIntoLetterWraps(el) {
+    const text = el.textContent.trim();
+    el.innerHTML = '';
+    const wraps = [];
+    for (const char of text) {
+      const wrap = document.createElement('span');
+      wrap.className = 'letter-wrap';
+
+      const inner = document.createElement('span');
+      inner.className = 'letter-inner';
+
+      const current = document.createElement('span');
+      current.className = 'letter-current';
+      current.textContent = char === ' ' ? '\u00A0' : char;
+
+      const gap = document.createElement('span');
+      gap.className = 'letter-gap';
+
+      const next = document.createElement('span');
+      next.className = 'letter-next';
+      next.textContent = char === ' ' ? '\u00A0' : char;
+
+      inner.appendChild(current);
+      inner.appendChild(gap);
+      inner.appendChild(next);
+      wrap.appendChild(inner);
+      el.appendChild(wrap);
+      wraps.push({ wrap, inner, current, next });
+    }
+    // After all letters are in the DOM, lock each wrap's width to its current letter
+    requestAnimationFrame(() => {
+      wraps.forEach(({ wrap, current }) => {
+        wrap.style.width = Math.ceil(current.getBoundingClientRect().width) + 3 + 'px';
+      });
+    });
+    return wraps;
+  }
+
+  const heroTitle1 = document.getElementById('hero-title');
+  const t1Wraps = splitIntoLetterWraps(heroTitle1);
+
+  // Custom ease: smooth and elegant slow-middle
+  const midSlowEase = 'power4.out';
+
+  function attachHeroLetterHover(letterData) {
+    letterData.forEach(({ wrap, inner }) => {
+      // On hover: slide inner left so "next" comes into view
+      wrap.addEventListener('mouseenter', () => {
+        gsap.killTweensOf(inner);
+        // Shift left by the width of (current + gap)
+        const shiftX = inner.querySelector('.letter-current').offsetWidth
+                     + inner.querySelector('.letter-gap').offsetWidth;
+        gsap.to(inner, { x: -shiftX, duration: 0.65, ease: midSlowEase });
+      });
+      wrap.addEventListener('mouseleave', () => {
+        gsap.killTweensOf(inner);
+        gsap.to(inner, { x: 0, duration: 0.65, ease: midSlowEase });
+      });
+    });
+  }
+  attachHeroLetterHover(t1Wraps);
+
+  // ============================================================
+  // 3. HERO: Scroll Parallax — single unified timeline
+  //
+  //  Phase A (0→0.05): image drifts down gently
+  //  Phase B (0.05→0.55): image top moves to 90%, side texts converge into sentence
+  //  Phase C (0.55→1.0): image enlarges from 90% anchor (grows outward beyond viewport)
+  //  Title and texts stay visible throughout.
+  // ============================================================
+  const heroSection = document.getElementById('hero-section');
+  const heroViewport = document.getElementById('hero-viewport');
+  const heroImage = document.getElementById('hero-image');
+  const sideTextLeft = document.getElementById('side-text-left');
+  const sideTextRight = document.getElementById('side-text-right');
+  const heroTitleContainer = document.getElementById('hero-title-container');
+
+  gsap.set(heroImage, {
+    width: '28vw',
+    height: '35vh',
+    left: '50%',
+    top: '50%',
+    xPercent: -50,
+    yPercent: 0,
+  });
+
+  // Pin the hero viewport
+  ScrollTrigger.create({
+    trigger: heroSection,
+    start: 'top top',
+    end: '+=180%',
+    pin: heroViewport,
+    pinSpacing: true,
+  });
+
+  // Single unified timeline
+  const heroTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: heroSection,
+      start: 'top top',
+      end: '+=180%',
+      scrub: true,
+    }
+  });
+
+  // Image: moves down over full duration (0→1)
+  heroTl.to(heroImage, {
+    top: '90%',
+    ease: 'none',
+    duration: 1,
+  }, 0);
+
+  // Side texts: hide until fonts ready, then measure and set up animation
+  const stl = sideTextLeft;
+  const str = sideTextRight;
+  stl.style.visibility = 'hidden';
+  str.style.visibility = 'hidden';
+
+  document.fonts.ready.then(() => {
+    const lW = stl.getBoundingClientRect().width;
+    const rW = str.getBoundingClientRect().width;
+    const vw = window.innerWidth;
+    const pad = vw * 0.025;
+
+    const leftInit = pad;
+    const leftTarget = vw / 2 - lW;
+    const rightInit = vw - pad - rW;
+    const rightTarget = vw / 2;
+
+    console.log('=== Side Text Merge Debug ===');
+    console.log('vw:', vw, 'pad:', pad);
+    console.log('leftText width:', lW, 'rightText width:', rW);
+    console.log('leftText: left', leftInit, '→', leftTarget);
+    console.log('rightText: left', rightInit, '→', rightTarget);
+    console.log('At target → leftText right edge:', leftTarget + lW, 'rightText left edge:', rightTarget);
+    console.log('=== End Debug ===');
+
+    stl.style.left = leftInit + 'px';
+    stl.style.right = 'auto';
+    str.style.right = 'auto';
+    str.style.left = rightInit + 'px';
+
+    stl.style.visibility = 'visible';
+    str.style.visibility = 'visible';
+
+    heroTl.to(stl, { left: leftTarget, ease: 'none', duration: 1 }, 0);
+    heroTl.to(str, { left: rightTarget, ease: 'none', duration: 1 }, 0);
+  });
+
+  // Image enlarges: starts at 30%, ends at 100% (overlaps with move-down)
+  heroTl.to(heroImage, {
+    width: '100vw',
+    height: '200vh',
+    left: '50%',
+    xPercent: -50,
+    ease: 'none',
+    duration: 0.7,
+  }, 0.3);
+
+  // ============================================================
+  // 4. TEXT TRANSITION: Scroll entrance
+  // ============================================================
+  gsap.utils.toArray('.tt-line').forEach((el, i) => {
+    // Odd index → from left, even index → from right
+    const fromX = (i % 2 === 0) ? '100%' : '-100%';
+    gsap.from(el, {
+      x: fromX,
+      duration: 1.2,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 90%',
+        toggleActions: 'play none none reverse',
+      }
+    });
+  });
+
+  // ============================================================
+  // 5. WORKS TITLE: Per-letter upward stagger entrance
+  // ============================================================
+  const worksTitle = document.getElementById('works-title');
+  if (worksTitle) {
+    const wtText = worksTitle.textContent.trim();
+    worksTitle.innerHTML = '';
+    worksTitle.style.overflow = 'hidden';
+    const wtLetters = [];
+    for (const ch of wtText) {
+      const span = document.createElement('span');
+      span.style.display = 'inline-block';
+      span.textContent = ch === ' ' ? '\u00A0' : ch;
+      worksTitle.appendChild(span);
+      wtLetters.push(span);
+    }
+    gsap.set(wtLetters, { y: '110%' });
+    ScrollTrigger.create({
+      trigger: worksTitle,
+      start: 'top 88%',
+      onEnter: () => {
+        gsap.to(wtLetters, {
+          y: '0%',
+          duration: 0.7,
+          ease: 'power3.out',
+          stagger: 0.025,
+        });
+      },
+      onLeaveBack: () => {
+        gsap.set(wtLetters, { y: '110%' });
+      },
+    });
+  }
+
+  // ============================================================
+  // 6. WORKS GRID: Overlay bars + scroll entrance
+  // ============================================================
+  document.querySelectorAll('.work-item').forEach(item => {
+    const overlay = item.querySelector('.work-overlay');
+    const img = item.querySelector('img');
+
+    gsap.set(overlay, { yPercent: 100 });
+
+    item.addEventListener('mouseenter', () => {
+      gsap.to(overlay, { yPercent: 0, duration: 0.45, ease: 'power3.out', overwrite: true });
+      gsap.to(img, { scale: 1.04, duration: 0.7, ease: 'power2.out', overwrite: true });
+    });
+    item.addEventListener('mouseleave', () => {
+      gsap.to(overlay, { yPercent: 100, duration: 0.35, ease: 'power3.in', overwrite: true });
+      gsap.to(img, { scale: 1, duration: 0.5, ease: 'power2.out', overwrite: true });
+    });
+
+    gsap.from(item, {
+      y: 70,
+      opacity: 0,
+      duration: 1,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: item,
+        start: 'top 88%',
+        toggleActions: 'play none none reverse',
+      }
+    });
+  });
+
+  // ============================================================
+  // 6. MAGNETIC BUTTONS
+  // ============================================================
+  document.querySelectorAll('[data-magnetic]').forEach(btn => {
+    let rect;
+    btn.addEventListener('mouseenter', () => {
+      rect = btn.getBoundingClientRect();
+    });
+    btn.addEventListener('mousemove', (e) => {
+      if (!rect) return;
+      const dx = e.clientX - rect.left - rect.width / 2;
+      const dy = e.clientY - rect.top - rect.height / 2;
+      gsap.to(btn, { x: dx * 0.4, y: dy * 0.4, duration: 0.35, ease: 'power2.out', overwrite: true });
+    });
+    btn.addEventListener('mouseleave', () => {
+      gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1.1, 0.45)', overwrite: true });
+    });
+  });
+
+  // ============================================================
+  // 7. INTERACTIVE LIST: Letter wave + image follower with physics
+  // ============================================================
+  const listRows = document.querySelectorAll('.list-row');
+  const follower = document.getElementById('imageFollower');
+  const followerImg = follower.querySelector('img');
+
+  // Mouse state
+  let mX = 0, mY = 0;
+  let fX = 0, fY = 0;
+  let isFollowing = false;
+  let prevSkew = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mX = e.clientX;
+    mY = e.clientY;
+  });
+
+  // Physics-based follower loop via rAF
+  (function tickFollower() {
+    if (isFollowing) {
+      const dx = mX - fX;
+      const dy = mY - fY;
+      fX += dx * 0.1;
+      fY += dy * 0.1;
+
+      // Velocity → skew + rotation
+      const vx = dx * 0.1;
+      const targetSkew = Math.max(-15, Math.min(15, vx * 0.5));
+      prevSkew += (targetSkew - prevSkew) * 0.12;
+      const rot = prevSkew * 0.25;
+
+      follower.style.left = (fX - 160) + 'px';
+      follower.style.top = (fY - 210) + 'px';
+      follower.style.transform = `rotate(${rot.toFixed(2)}deg) skewX(${prevSkew.toFixed(2)}deg)`;
+    }
+    requestAnimationFrame(tickFollower);
+  })();
+
+  // Split list text into letters for wave animation
+  // Uses same .letter-wrap but with a VERTICAL .letter-inner-v column
+  listRows.forEach((row, rowIdx) => {
+    const textEl = row.querySelector('.list-text');
+    const rawText = textEl.textContent.trim();
+    textEl.innerHTML = '';
+
+    const letters = [];
+    for (const ch of rawText) {
+      const wrap = document.createElement('span');
+      wrap.className = 'letter-wrap';
+
+      // Vertical inner: stacks current on top, next below
+      const inner = document.createElement('span');
+      inner.className = 'letter-inner';
+      inner.style.flexDirection = 'column';
+
+      const curr = document.createElement('span');
+      curr.className = 'letter-current';
+      curr.textContent = ch === ' ' ? '\u00A0' : ch;
+
+      const nxt = document.createElement('span');
+      nxt.className = 'letter-next';
+      nxt.textContent = ch === ' ' ? '\u00A0' : ch;
+
+      inner.appendChild(curr);
+      inner.appendChild(nxt);
+      wrap.appendChild(inner);
+      textEl.appendChild(wrap);
+      letters.push({ inner, curr, nxt });
+    }
+
+    let waveTl = null;
+
+    row.addEventListener('mouseenter', () => {
+      // Wave animation: shift each inner column upward by one letter height
+      if (waveTl) waveTl.kill();
+      waveTl = gsap.timeline();
+      letters.forEach(({ inner, curr }, i) => {
+        gsap.set(inner, { y: 0 });
+        waveTl.to(inner, {
+          y: () => -curr.offsetHeight,
+          duration: 0.5,
+          ease: 'power3.out',
+        }, i * 0.018);
+      });
+
+      // Show image follower
+      followerImg.src = row.getAttribute('data-img');
+      isFollowing = true;
+
+      // Alternate entry offset
+      const offsetX = (rowIdx % 2 === 0) ? -100 : 100;
+      fX = mX + offsetX;
+      fY = mY;
+      gsap.set(follower, { left: fX - 160, top: fY - 210, opacity: 0, scale: 0.87 });
+      gsap.to(follower, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out', overwrite: true });
+    });
+
+    row.addEventListener('mouseleave', () => {
+      // Reverse letter wave
+      if (waveTl) waveTl.kill();
+      letters.forEach(({ inner }) => {
+        gsap.to(inner, { y: 0, duration: 0.35, ease: 'power3.inOut', overwrite: true });
+      });
+
+      // Hide follower
+      isFollowing = false;
+      prevSkew = 0;
+      gsap.to(follower, { opacity: 0, scale: 0, duration: 0.32, ease: 'power2.in', overwrite: true });
+    });
+  });
+
+  // List rows scroll entrance
+  listRows.forEach((row) => {
+    gsap.from(row, {
+      y: 50,
+      opacity: 0,
+      duration: 0.9,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: row,
+        start: 'top 88%',
+        toggleActions: 'play none none reverse',
+      }
+    });
+  });
+
+  // ============================================================
+  // 8. FOOTER: Link hover (vertical slide-replace) + Marquee + Time
+  // ============================================================
+
+  // Footer link hovers
+  document.querySelectorAll('.footer-link-wrap').forEach(wrap => {
+    const inner = wrap.querySelector('.fl-inner');
+    const curr = inner.querySelector('.fl-current');
+    if (!inner) return;
+
+    wrap.addEventListener('mouseenter', () => {
+      gsap.to(inner, { y: -curr.offsetHeight, duration: 0.3, ease: 'power2.inOut', overwrite: true });
+    });
+    wrap.addEventListener('mouseleave', () => {
+      gsap.to(inner, { y: 0, duration: 0.3, ease: 'power2.inOut', overwrite: true });
+    });
+  });
+
+  // Marquee: clone content for seamless loop, then simple x tween
+  const marqueeTrack = document.getElementById('marquee');
+  // Clone all children to double the track
+  const marqueeChildren = Array.from(marqueeTrack.children);
+  marqueeChildren.forEach(child => {
+    marqueeTrack.appendChild(child.cloneNode(true));
+  });
+  // Measure half width (= original content width)
+  const singleSetW = marqueeTrack.scrollWidth / 2;
+
+  gsap.to(marqueeTrack, {
+    x: -singleSetW,
+    duration: 20,
+    ease: 'none',
+    repeat: -1,
+  });
+
+  // Local time
+  function updateClock() {
+    const el = document.getElementById('local-time');
+    if (!el) return;
+    const t = new Date().toLocaleTimeString('en-US', {
+      timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+    });
+    el.textContent = 'Local Time ' + t + ' JST';
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ============================================================
+  // 9. Final refresh
+  // ============================================================
+  window.addEventListener('load', () => {
+    ScrollTrigger.refresh();
+  });
+
+})();
+</script>
+</body>
+</html>
