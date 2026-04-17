@@ -111,9 +111,33 @@
     position: relative;
     cursor: pointer;
     border-bottom: 1px solid rgba(235, 234, 228, 0.15);
+    text-align: center;
   }
   .list-row:first-child {
     border-top: 1px solid rgba(235, 234, 228, 0.15);
+  }
+
+  /* List letter wrap - vertical animation container */
+  .list-letter-wrap {
+    display: inline-block;
+    overflow: hidden;
+    position: relative;
+    vertical-align: bottom;
+    line-height: 1.15;
+    padding-top: 0.06em;
+    padding-bottom: 0.06em;
+    margin-top: -0.06em;
+    margin-bottom: -0.06em;
+  }
+  .list-letter-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: transform;
+  }
+  .list-letter-inner .list-letter-current,
+  .list-letter-inner .list-letter-next {
+    flex-shrink: 0;
   }
 
   /* Hero pinned viewport */
@@ -525,11 +549,11 @@
     yPercent: 0,
   });
 
-  // Pin the hero viewport
+  // Pin the hero viewport - increased to 250% for fullscreen image phase
   ScrollTrigger.create({
     trigger: heroSection,
     start: 'top top',
-    end: '+=180%',
+    end: '+=250%',
     pin: heroViewport,
     pinSpacing: true,
   });
@@ -539,17 +563,24 @@
     scrollTrigger: {
       trigger: heroSection,
       start: 'top top',
-      end: '+=180%',
+      end: '+=250%',
       scrub: true,
     }
   });
 
-  // Image: moves down over full duration (0→1)
+  // Phase 1 (0 → 0.4): Image drifts down gently
   heroTl.to(heroImage, {
-    top: '90%',
+    top: '70%',
     ease: 'none',
-    duration: 1,
+    duration: 0.4,
   }, 0);
+
+  // Phase 2 (0.4 → 0.6): Image moves up and becomes fullscreen
+  heroTl.to(heroImage, {
+    top: '0%',
+    ease: 'none',
+    duration: 0.2,
+  }, 0.4);
 
   // Side texts: hide until fonts ready, then measure and set up animation
   const stl = sideTextLeft;
@@ -588,14 +619,14 @@
     heroTl.to(str, { left: rightTarget, ease: 'none', duration: 1 }, 0);
   });
 
-  // Image enlarges: starts at 30%, ends at 100% (overlaps with move-down)
+  // Image enlarges: starts at 0.3, becomes fullscreen at 0.6
   heroTl.to(heroImage, {
     width: '100vw',
-    height: '200vh',
+    height: '100vh',
     left: '50%',
     xPercent: -50,
     ease: 'none',
-    duration: 0.7,
+    duration: 0.3,
   }, 0.3);
 
   // ============================================================
@@ -740,7 +771,7 @@
   })();
 
   // Split list text into letters for wave animation
-  // Uses same .letter-wrap but with a VERTICAL .letter-inner-v column
+  // Uses .list-letter-wrap with vertical .list-letter-inner column
   listRows.forEach((row, rowIdx) => {
     const textEl = row.querySelector('.list-text');
     const rawText = textEl.textContent.trim();
@@ -749,27 +780,32 @@
     const letters = [];
     for (const ch of rawText) {
       const wrap = document.createElement('span');
-      wrap.className = 'letter-wrap';
+      wrap.className = 'list-letter-wrap';
 
-      // Vertical inner: stacks current on top, next below
       const inner = document.createElement('span');
-      inner.className = 'letter-inner';
-      inner.style.flexDirection = 'column';
+      inner.className = 'list-letter-inner';
 
       const curr = document.createElement('span');
-      curr.className = 'letter-current';
+      curr.className = 'list-letter-current';
       curr.textContent = ch === ' ' ? '\u00A0' : ch;
 
       const nxt = document.createElement('span');
-      nxt.className = 'letter-next';
+      nxt.className = 'list-letter-next';
       nxt.textContent = ch === ' ' ? '\u00A0' : ch;
 
       inner.appendChild(curr);
       inner.appendChild(nxt);
       wrap.appendChild(inner);
       textEl.appendChild(wrap);
-      letters.push({ inner, curr, nxt });
+      letters.push({ wrap, inner, curr, nxt });
     }
+
+    // Lock each wrap's height to current letter height (hide the next letter)
+    requestAnimationFrame(() => {
+      letters.forEach(({ wrap, curr }) => {
+        wrap.style.height = Math.ceil(curr.getBoundingClientRect().height) + 'px';
+      });
+    });
 
     let waveTl = null;
 
